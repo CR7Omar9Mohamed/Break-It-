@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Break It! - 3D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Header Section -->
+        <header>
+            <div class="header-left">
+                <h1 class="logo-text">BREAK IT<span class="pulse-dot">!</span></h1>
+            </div>
+            
+            <div class="header-center">
+                <!-- Rage Meter -->
+                <div class="rage-container" id="rage-container" title="Rage Mode: Double damage & speed!">
+                    <span class="rage-label" id="lbl-rage">⚡ RAGE</span>
+                    <div class="rage-bar-outer">
+                        <div class="rage-bar-inner" id="rage-bar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-right">
+                <!-- Language Selector -->
+                <button class="lang-toggle-btn" id="btn-lang" title="Switch Language / تغيير اللغة">AR</button>
+                
+                <div class="coin-display" id="coin-display">
+                    <span class="coin-icon">🪙</span>
+                    <span class="coin-count" id="coin-count">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main>
+            <!-- Left Panel: 3D Smash Area -->
+            <section id="smash-panel">
+                <div class="level-indicator">
+                    <div class="level-meta">
+                        <span id="level-name" class="level-name">Level 1: Wooden Block</span>
+                        <span id="level-dps" class="level-dps">DPS: 0</span>
+                    </div>
+                    <div class="hp-bar-outer">
+                        <div class="hp-bar-inner" id="hp-bar"></div>
+                        <span class="hp-text" id="hp-text">100 / 100 HP</span>
+                    </div>
+                </div>
+
+                <!-- Canvas container for drawing 3D WebGL Scene -->
+                <div id="canvas-container">
+                    <canvas id="game-canvas"></canvas>
+                    
+                    <!-- Dynamic screen flash effect for critical hits/rage -->
+                    <div id="screen-flash"></div>
+                </div>
+                
+                <div class="interaction-hints">
+                    <span class="hint-text" id="lbl-hint">CLICK AND HOLD OR SMASH TO DESTROY!</span>
+                </div>
+            </section>
+
+            <!-- Right Panel: Shop / Upgrades / Level Select -->
+            <section id="menu-panel">
+                <!-- Tabs navigation -->
+                <div class="tabs-nav">
+                    <button class="tab-btn active" data-tab="tab-upgrades" id="tab-btn-upgrades">
+                        <span class="tab-icon">⚙️</span> Upgrades
+                    </button>
+                    <button class="tab-btn" data-tab="tab-skins" id="tab-btn-skins">
+                        <span class="tab-icon">🔨</span> Skins
+                    </button>
+                    <button class="tab-btn" data-tab="tab-levels" id="tab-btn-levels">
+                        <span class="tab-icon">🗺️</span> Levels
+                    </button>
+                    <button class="tab-btn" data-tab="tab-achievements" id="tab-btn-achievements">
+                        <span class="tab-icon">🏆</span> Trophies
+                    </button>
+                </div>
+
+                <!-- Tab Contents -->
+                <div class="tab-contents">
+                    
+                    <!-- Tab: Upgrades -->
+                    <div class="tab-content active" id="tab-upgrades">
+                        <div class="scroll-container">
+                            <h2 class="section-title" id="sec-upgrades">Power Upgrades</h2>
+                            
+                            <!-- Upgrade: Click Damage -->
+                            <div class="upgrade-card" id="up-click-damage">
+                                <div class="card-left">
+                                    <div class="icon-frame click-icon">✊</div>
+                                    <div class="card-details">
+                                        <h3 id="lbl-up-click-title">Smash Power</h3>
+                                        <p><span id="lbl-up-click-desc">Increases damage per click</span> (+<span id="up-click-dmg-add">1</span>)</p>
+                                        <span class="card-level" id="up-click-lvl">Lvl 1</span>
+                                    </div>
+                                </div>
+                                <button class="buy-btn" id="btn-buy-click-dmg">
+                                    <span class="cost-val" id="up-click-cost">15</span> 🪙
+                                </button>
+                            </div>
+
+                            <!-- Upgrade: Auto Smasher -->
+                            <div class="upgrade-card" id="up-auto-smasher">
+                                <div class="card-left">
+                                    <div class="icon-frame auto-icon">🤖</div>
+                                    <div class="card-details">
+                                        <h3 id="lbl-up-auto-title">Auto-Smasher</h3>
+                                        <p><span id="lbl-up-auto-desc">Damages item automatically every second</span> (+<span id="up-auto-dps-add">1</span> DPS)</p>
+                                        <span class="card-level" id="up-auto-lvl">Lvl 0</span>
+                                    </div>
+                                </div>
+                                <button class="buy-btn" id="btn-buy-auto-smasher">
+                                    <span class="cost-val" id="up-auto-cost">50</span> 🪙
+                                </button>
+                            </div>
+
+                            <!-- Upgrade: Crit Chance -->
+                            <div class="upgrade-card" id="up-crit-chance">
+                                <div class="card-left">
+                                    <div class="icon-frame crit-icon">🎯</div>
+                                    <div class="card-details">
+                                        <h3 id="lbl-up-crit-title">Critical Strike</h3>
+                                        <p><span id="lbl-up-crit-desc">Chance to deal 3x damage</span> (+<span id="up-crit-add">2</span>%)</p>
+                                        <span class="card-level" id="up-crit-lvl">Lvl 0</span>
+                                    </div>
+                                </div>
+                                <button class="buy-btn" id="btn-buy-crit">
+                                    <span class="cost-val" id="up-crit-cost">100</span> 🪙
+                                </button>
+                            </div>
+
+                            <!-- Upgrade: Coin Multiplier -->
+                            <div class="upgrade-card" id="up-coin-mult">
+                                <div class="card-left">
+                                    <div class="icon-frame coin-mult-icon">💰</div>
+                                    <div class="card-details">
+                                        <h3 id="lbl-up-coin-title">Wealth Boost</h3>
+                                        <p><span id="lbl-up-coin-desc">Gain more coins per item broken</span> (+<span id="up-coin-add">25</span>%)</p>
+                                        <span class="card-level" id="up-coin-lvl">Lvl 1</span>
+                                    </div>
+                                </div>
+                                <button class="buy-btn" id="btn-buy-coin">
+                                    <span class="cost-val" id="up-coin-cost">150</span> 🪙
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Skins -->
+                    <div class="tab-content" id="tab-skins">
+                        <div class="scroll-container">
+                            <h2 class="section-title" id="sec-skins">Tool Skins</h2>
+                            <div class="skins-grid" id="skins-grid">
+                                <!-- Generated Dynamically in JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Levels -->
+                    <div class="tab-content" id="tab-levels">
+                        <div class="scroll-container">
+                            <!-- Custom Upload Area -->
+                            <div class="upload-container">
+                                <h3 class="upload-title" id="lbl-upload-title">Upload Custom Item</h3>
+                                <p class="upload-desc" id="lbl-upload-desc">Smash your own 3D model or image!</p>
+                                
+                                <div class="upload-buttons">
+                                    <!-- File Inputs -->
+                                    <input type="file" id="upload-gltf" accept=".gltf,.glb" style="display: none;">
+                                    <input type="file" id="upload-img" accept="image/*" style="display: none;">
+                                    
+                                    <button class="upload-btn" onclick="document.getElementById('upload-gltf').click()" id="btn-upload-gltf">
+                                        📁 Load 3D (.gltf/.glb)
+                                    </button>
+                                    <button class="upload-btn" onclick="document.getElementById('upload-img').click()" id="btn-upload-img">
+                                        🖼️ Load Image
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <hr class="separator-line">
+
+                            <div class="levels-header">
+                                <h2 class="section-title" id="sec-levels">Level Selection</h2>
+                                <span class="levels-progress" id="levels-completed-text">0 / 50 Completed</span>
+                            </div>
+                            <div class="levels-grid" id="levels-grid">
+                                <!-- Generated Dynamically in JavaScript -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Achievements -->
+                    <div class="tab-content" id="tab-achievements">
+                        <div class="scroll-container">
+                            <h2 class="section-title" id="sec-achievements">Achievements</h2>
+                            <div class="achievements-list" id="achievements-list">
+                                <!-- Generated Dynamically in JavaScript -->
+                            </div>
+                            
+                            <!-- Danger Zone Reset Progress Button -->
+                            <button class="reset-btn" id="btn-reset-game">⚠️ RESET PROGRESS</button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Custom Confirm Modal -->
+    <div id="custom-modal-overlay" class="custom-modal-overlay" style="display:none;">
+        <div class="custom-modal">
+            <div class="custom-modal-icon">⚠️</div>
+            <h3 class="custom-modal-title" id="modal-title">Are you sure?</h3>
+            <p class="custom-modal-message" id="modal-message"></p>
+            <div class="custom-modal-buttons">
+                <button class="modal-btn modal-btn-cancel" id="modal-btn-cancel">Cancel</button>
+                <button class="modal-btn modal-btn-confirm" id="modal-btn-ok">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container"></div>
+
+    <!-- Script references (Three.js and GLTFLoader loaded locally) -->
+    <script src="three.min.js"></script>
+    <script src="GLTFLoader.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
